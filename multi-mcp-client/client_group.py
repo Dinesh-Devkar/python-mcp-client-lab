@@ -30,6 +30,14 @@ async def main():
 
         print(status_1)
 
+        route = await group.resolve_tool(
+        "sales_get_account_score" )
+
+        print(route.upstream_name)
+        print(route.client)
+
+        print(F"BASE_DIR : {BASE_DIR}")
+
 
 if __name__ == "__main__":
     asyncio.run(main=main())

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "calculator": {
+      "command": "uv",
+      "args": [
+        "run",
+        "python",
+        "servers/calculator_server.py"
+      ]
+    },
+    "sales": {
+      "url": "http://127.0.0.1:8000/mcp"
+    },
+    "student_manager_mcp_server":{
+        "url":"https://student-manager-mcp-server.fastmcp.app/mcp",
+        "auth":"oauth"
+    }
+  }
+}
