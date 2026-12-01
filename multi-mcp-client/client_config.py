@@ -38,5 +38,17 @@ async def main():
             print("\n =============================== \n ")
 
 
+        # Execute Calculator tool
+        calculation = await client.call_tool(
+            "calculator-server_addition",
+            {
+                "first_number": 100,
+                "second_number": 50
+            }
+        )
+
+        print("\nCalculation:", calculation.data)
+
+
 if __name__ == "__main__":
     asyncio.run(main=main())
