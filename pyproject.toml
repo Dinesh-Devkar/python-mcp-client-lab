@@ -23,4 +23,5 @@ build-backend = "uv_build"
 members = [
     "fastmcp-client-learning",
     "multi-mcp-client",
+    "multi-mcp-client-langchain",
 ]
