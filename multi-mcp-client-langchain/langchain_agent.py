@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain.mcp import MCPAdapter
 from langchain.agents import create_agent
+from langchain_core.messages import AIMessage, ToolMessage
+
 
 from config import SERVERS
 
@@ -57,6 +59,26 @@ async def main():
             },
             config={"recursion_limit": 25}
         )
+
+
+        for message in response["messages"]:
+
+            print("\n" + "=" * 60)
+
+            print("Message Type:", type(message).__name__)
+            print("Content:", message.content)
+
+            if isinstance(message, AIMessage):
+
+                if message.tool_calls:
+                    print("Tool Calls:", message.tool_calls)
+
+            if isinstance(message, ToolMessage):
+
+                print("Tool Name:", message.name)
+                print("Tool Call ID:", message.tool_call_id)
+                print("Status:", message.status)
+                print("Artifact:", message.artifact)
 
         # 6. Display final response
         print("\nFinal Answer:")
