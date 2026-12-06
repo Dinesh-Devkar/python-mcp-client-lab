@@ -4,6 +4,8 @@ import os
 
 from dotenv import load_dotenv
 
+from langgraph.checkpoint.memory import InMemorySaver
+
 from langchain_openai import ChatOpenAI
 from langchain.mcp import MCPAdapter
 
@@ -81,6 +83,7 @@ async def build_graph(llm,tools,checkpointer=None):
 async def main():
 
     llm= ChatOpenAI(model=os.environ['OPENAI_MODEL'])
+    checkpointer=InMemorySaver()
 
     async with MCPAdapter(SERVERS) as adapter:
 
@@ -94,29 +97,72 @@ async def main():
             print("-", tool.name)
 
 
-        agent= await build_graph(llm=llm,tools=tools)
-        # 9. Invoke the graph
-        result = await agent.ainvoke(
-            {
-                "messages": [
-                    HumanMessage(
-                        content=(
-                            "Retrieve the scores of "
-                            "ACME123 and TECH456. "
-                            "Calculate the difference "
-                            "using the calculator and "
-                            "recommend which account "
-                            "should be prioritized."
-                        )
-                    )
-                ]
+        agent= await build_graph(llm=llm,tools=tools,checkpointer=checkpointer)
+        config = {"configurable": {
+            "thread_id": "sales-chat-001"
             },
-            config={"recursion_limit": 25}
-        )
+            "recursion_limit": 25
+            }
+        result1= await agent.ainvoke(input= {
+        "messages": [
+            HumanMessage(
+                content=(
+                    "Retrieve the score and "
+                    "profile of ACME123."
+                )
+            )
+        ]
+    },config=config)
 
-        # 10. Display final answer
-        print("\nFinal Answer:")
-        print(result["messages"][-1].content)
+        print(result1["messages"][-1].content)
+
+        print("\n ============================== \n")
+
+        result2= await agent.ainvoke({
+        "messages": [
+            HumanMessage(
+                content=(
+                    "What was the score of "
+                    "the account we discussed?"
+                )
+            )
+        ]
+    },
+    config=config)
+
+        print(result2["messages"][-1].content)
+
+
+        print("\n ================================ \n")
+
+        print("STATE")
+
+        print(list(agent.get_state_history(config=config)))
+
+
+        
+        # 9. Invoke the graph
+        # result = await agent.ainvoke(
+        #     {
+        #         "messages": [
+        #             HumanMessage(
+        #                 content=(
+        #                     "Retrieve the scores of "
+        #                     "ACME123 and TECH456. "
+        #                     "Calculate the difference "
+        #                     "using the calculator and "
+        #                     "recommend which account "
+        #                     "should be prioritized."
+        #                 )
+        #             )
+        #         ]
+        #     },
+        #     config={"recursion_limit": 25}
+        # )
+
+        # # 10. Display final answer
+        # print("\nFinal Answer:")
+        # print(result["messages"][-1].content)
 
 if __name__ == "__main__":
     asyncio.run(main=main())
